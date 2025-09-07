@@ -1,0 +1,9 @@
+# Simulador de Pool - Dependencias
+# Instalar con: pip install -r requirements.txt
+
+pygame>=2.5.0
+pymunk>=6.4.0
+
+# Librerías estándar utilizadas (incluidas en Python):
+# - math
+# - time
