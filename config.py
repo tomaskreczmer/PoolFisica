@@ -4,7 +4,7 @@ FPS = 60
 
 # Mesa y escala
 TABLE_LENGTH_M = 2.84
-SIDE_PANEL_PX = 320  # Panel más ancho para mejor información
+SIDE_PANEL_PX = 340  # Panel más ancho para información científica
 BALL_RADIUS_PX = 12
 POCKET_RADIUS_PX = 30
 

@@ -1,11 +1,10 @@
-# main.py
 import math, pygame
 from config import *
 from physics import TablePhys, px_to_m
 
 pygame.init()
 screen=pygame.display.set_mode((WIDTH,HEIGHT))
-pygame.display.set_caption("Simulador de Pool - Física Mejorada (Choques Centrales)")
+pygame.display.set_caption("Simulador de Pool - Física Mejorada + Análisis Científico")
 clock=pygame.time.Clock(); font=pygame.font.Font(None,20)
 
 phys=TablePhys()
@@ -73,11 +72,11 @@ def draw_aiming_line(screen, start_pos, current_pos):
         screen.blit(power_text, (cue_x + 20, cue_y - 30))
 
 def draw_panel(screen,font):
-    panel_x=WIDTH-300; panel_y=5  # Panel más ancho
+    panel_x=WIDTH-320; panel_y=5  # Panel más ancho para nueva información
     # Fondo con gradiente simulado y bordes redondeados
-    pygame.draw.rect(screen,(220,235,255),(panel_x-10,panel_y,300,HEIGHT-10))
-    pygame.draw.rect(screen,(180,200,240),(panel_x-8,panel_y+2,296,HEIGHT-14))
-    pygame.draw.rect(screen,(0,0,0),(panel_x-10,panel_y,300,HEIGHT-10),3)
+    pygame.draw.rect(screen,(220,235,255),(panel_x-10,panel_y,320,HEIGHT-10))
+    pygame.draw.rect(screen,(180,200,240),(panel_x-8,panel_y+2,316,HEIGHT-14))
+    pygame.draw.rect(screen,(0,0,0),(panel_x-10,panel_y,320,HEIGHT-10),3)
     
     # Calcular estadísticas físicas
     mx=my=E=alive=moving=total_momentum=0
@@ -120,9 +119,12 @@ def draw_panel(screen,font):
     # Verificar conservación de momento y energía
     energy_per_ball = E / alive if alive > 0 else 0
     
-    # Calcular eficiencia energética (qué tan bien se conserva la energía)
-    theoretical_max_energy = alive * 0.5 * BALL_MASS * (px_to_m(800))**2  # Energía máxima posible
+    # Calcular eficiencia energética
+    theoretical_max_energy = alive * 0.5 * BALL_MASS * (px_to_m(800))**2
     energy_efficiency = (E / theoretical_max_energy * 100) if theoretical_max_energy > 0 else 0
+    
+    # Estadísticas de tracking
+    tracking_points = len(phys.tracking_data)
     
     # Fuentes de diferentes tamaños para mejor jerarquía visual
     title_font = pygame.font.Font(None, 20)
@@ -132,51 +134,46 @@ def draw_panel(screen,font):
     y = 15
     
     # Título principal con icono
-    title = title_font.render("🎱 SIMULADOR DE FÍSICA", True, (0, 50, 100))
+    title = title_font.render("🎱 SIMULADOR CIENTÍFICO", True, (0, 50, 100))
     screen.blit(title, (panel_x, y))
     y += 30
     
     # Línea separadora elegante
-    pygame.draw.line(screen, (100, 100, 100), (panel_x, y-5), (panel_x + 280, y-5), 2)
+    pygame.draw.line(screen, (100, 100, 100), (panel_x, y-5), (panel_x + 300, y-5), 2)
     y += 5
     
     # Secciones organizadas
     sections = [
-        ("MODELO FÍSICO:", [
+        ("📊 TRACKING & ANÁLISIS:", [
+            f"Puntos registrados: {tracking_points}",
+            f"Exportado: {'Sí' if tracking_points > 0 else 'No'}",
+            f"Análisis disponible: [G]",
+            f"Export manual: [E]"
+        ], (0, 100, 200)),
+        
+        ("⚽ MODELO FÍSICO:", [
             f"Masa: {BALL_MASS:.2f} kg",
             f"Radio: {px_to_m(BALL_RADIUS_PX):.3f} m", 
             f"Elasticidad: {ELASTICITY}",
-            f"Tipo: Choques centrales"
+            f"Tipo: Sin deslizamiento"
         ], (0, 80, 150)),
         
-        ("ESTADO DEL SISTEMA:", [
+        ("📈 ESTADO DEL SISTEMA:", [
             f"Bolas activas: {alive}/16",
             f"En movimiento: {moving}",
             f"Bola blanca: {state}",
             f"Eficiencia: {energy_efficiency:.1f}%"
         ], (150, 0, 150)),
         
-        ("ANÁLISIS CINEMÁTICO:", [
-            f"Vel. máxima: {max_speed:.3f} m/s",
-            f"Vel. promedio: {avg_speed:.3f} m/s",
-            f"Energía/bola: {energy_per_ball:.3f} J"
-        ], (0, 120, 80)),
         
-        ("BOLA BLANCA:", [
+        ("🎯 BOLA BLANCA:", [
             f"Velocidad: {cspd:.4f} m/s",
             f"Comp. X: {cue_vx:.4f} m/s",
             f"Comp. Y: {cue_vy:.4f} m/s",
             f"E. cinética: {0.5*BALL_MASS*cspd*cspd:.4f} J"
         ], (200, 100, 0)),
         
-        ("CONSERVACIÓN:", [
-            f"Momento X: {mx:.3f} kg⋅m/s",
-            f"Momento Y: {my:.3f} kg⋅m/s",
-            f"|Momento|: {total_momentum:.3f} kg⋅m/s",
-            f"E. total: {E:.3f} J"
-        ], (100, 50, 150)),
-        
-        ("SIMULACIÓN:", [
+        ("⚙️ SIMULACIÓN:", [
             f"FPS: {FPS}",
             f"Δt: {1.0/FPS:.4f} s", 
             f"Threshold: {STOP_THRESHOLD_MS:.3f} m/s",
@@ -208,8 +205,8 @@ def draw_panel(screen,font):
         y += 10  # Espacio entre secciones
         
         # Línea separadora sutil entre secciones
-        if section_title != "SIMULACIÓN:":
-            pygame.draw.line(screen, (180, 180, 180), (panel_x + 5, y-5), (panel_x + 275, y-5), 1)
+        if section_title != "⚙️ SIMULACIÓN:":
+            pygame.draw.line(screen, (180, 180, 180), (panel_x + 5, y-5), (panel_x + 295, y-5), 1)
     
     # Sección de controles al final con estilo especial
     y += 5
@@ -220,14 +217,14 @@ def draw_panel(screen,font):
     # Controles en dos columnas para mejor uso del espacio
     controls = [
         ("R", "Reiniciar"), ("P", "Pausa"), ("S", "Parar"), 
-        ("V", "Vectores"), ("H", "Ayuda")
+        ("V", "Vectores"), ("G", "Gráficos"), ("E", "Exportar")
     ]
     
     for i, (key, desc) in enumerate(controls):
         if i % 2 == 0:
             x_pos = panel_x + 5
         else:
-            x_pos = panel_x + 150
+            x_pos = panel_x + 160
         
         if i % 2 == 0 and i > 0:
             y += 17
@@ -279,13 +276,22 @@ while running:
         elif e.type==pygame.KEYDOWN:
             if e.key==pygame.K_r: phys=TablePhys()
             elif e.key==pygame.K_v: show_vectors=not show_vectors
-
             elif e.key==pygame.K_p: paused=not paused
-            elif e.key==pygame.K_s:  # Nueva tecla para parar todas las bolas
+            elif e.key==pygame.K_s:  # Parar todas las bolas
                 for ball in phys.balls:
                     if not ball.in_pocket:
                         ball.body.velocity = (0, 0)
                         ball.body.angular_velocity = 0
+            elif e.key==pygame.K_g:  # NUEVO: Generar gráficos
+                print("Generando gráficos de análisis físico...")
+                phys.generate_physics_plots()
+            elif e.key==pygame.K_e:  # NUEVO: Exportar datos
+                success = phys.export_tracking_data()
+                if success:
+                    print("Datos exportados exitosamente")
+                else:
+                    print("No hay datos para exportar")
+                    
     if not paused: phys.step(1.0/FPS)
     screen.fill((40,40,40))
     draw_table(screen); draw_balls(screen,show_vectors); draw_panel(screen,font)

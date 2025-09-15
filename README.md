@@ -52,12 +52,6 @@ Un simulador de billar/pool desarrollado en Python que implementa física realis
    pip install -r requirements.txt
    ```
 
-### Librerías Utilizadas
-
-- **pygame** (2.5.0+): Motor gráfico para la interfaz y renderizado
-- **pymunk** (6.4.0+): Motor de física 2D basado en Chipmunk
-- **math**: Biblioteca estándar para cálculos matemáticos
-
 ## 🎮 Cómo Usar
 
 ### Ejecutar el Simulador
@@ -65,16 +59,6 @@ Un simulador de billar/pool desarrollado en Python que implementa física realis
 python main.py
 ```
 
-### Controles
-| Tecla/Acción | Función |
-|--------------|---------|
-| **Click + Arrastrar** | Apuntar y disparar la bola blanca |
-| **R** | Reiniciar el juego |
-| **P** | Pausar/Reanudar la simulación |
-| **S** | Parar todas las bolas instantáneamente |
-| **V** | Mostrar/ocultar vectores de velocidad |
-| **H** | Mostrar/ocultar ayuda en pantalla |
-| **ESC** | Salir del programa |
 
 ### Cómo Disparar
 1. Asegúrate de que la bola blanca esté parada (panel muestra "PUEDE DISPARAR")
