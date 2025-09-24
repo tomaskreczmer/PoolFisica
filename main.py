@@ -216,10 +216,9 @@ def draw_panel(screen,font):
     
     # Controles en dos columnas para mejor uso del espacio
     controls = [
-        ("R", "Reiniciar"), ("P", "Pausa"), ("S", "Parar"), 
-        ("V", "Vectores"), ("G", "Gráficos"), ("E", "Exportar")
-    ]
-    
+    ("R", "Reiniciar"), ("P", "Pausa"), ("S", "Parar"), 
+    ("V", "Vectores"), ("G", "Gráficos Físicos"), ("E", "Exportar CSV")
+]
     for i, (key, desc) in enumerate(controls):
         if i % 2 == 0:
             x_pos = panel_x + 5
@@ -282,10 +281,10 @@ while running:
                     if not ball.in_pocket:
                         ball.body.velocity = (0, 0)
                         ball.body.angular_velocity = 0
-            elif e.key==pygame.K_g:  # NUEVO: Generar gráficos
-                print("Generando gráficos de análisis físico...")
+            elif e.key==pygame.K_g:  
+                print("Generando gráficos de análisis físico (posición, velocidad, aceleración vs tiempo)...")
                 phys.generate_physics_plots()
-            elif e.key==pygame.K_e:  # NUEVO: Exportar datos
+            elif e.key==pygame.K_e:  
                 success = phys.export_tracking_data()
                 if success:
                     print("Datos exportados exitosamente")

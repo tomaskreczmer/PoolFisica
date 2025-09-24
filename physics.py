@@ -275,116 +275,151 @@ class TablePhys:
         return False
 
     def generate_physics_plots(self):
-        """Generar gráficos individuales por bola con mejores colores"""
+        """Generar los MISMOS gráficos que el video tracker: posición, velocidad y aceleración vs tiempo"""
         df = self.get_tracking_dataframe()
         if df.empty:
             print("No hay datos para graficar")
             return
         
-        # Colores mejorados para cada bola (evitar blanco)
-        colors_plot = {
-            0: '#FF4444',     # Bola blanca -> Rojo brillante para gráficos
-            1: '#FFD700',     # Amarillo
-            2: '#4169E1',     # Azul real
-            3: '#DC143C',     # Rojo carmesí
-            4: '#9932CC',     # Púrpura oscuro
-            5: '#FF8C00',     # Naranja oscuro
-            6: '#228B22',     # Verde bosque
-            7: '#8B4513',     # Marrón silla
-            8: '#2F2F2F',     # Negro -> Gris muy oscuro
-            9: '#FFB6C1',     # Rosa claro
-            10: '#87CEEB',    # Azul cielo
-            11: '#FF69B4',    # Rosa intenso
-            12: '#708090',    # Gris pizarra
-            13: '#00CED1',    # Turquesa oscuro
-            14: '#32CD32',    # Verde lima
-            15: '#800080'     # Púrpura
-        }
+        # Filtrar solo la bola blanca (ball_id == 0) para comparar con video
+        df_cue = df[df['ball_id'] == 0].copy()
         
-        # Obtener bolas activas con datos suficientes
-        active_balls = []
-        for ball_id in df['ball_id'].unique():
-            ball_data = df[df['ball_id'] == ball_id]
-            if len(ball_data) > 5:  # Mínimo 5 puntos para graficar
-                active_balls.append(ball_id)
-        
-        if not active_balls:
-            print("No hay suficientes datos para graficar")
+        if df_cue.empty:
+            print("No hay datos de la bola blanca para graficar")
             return
         
-        # Crear una ventana de gráficos por cada bola activa
-        for ball_id in active_balls:
-            ball_data = df[df['ball_id'] == ball_id]
-            
-            # Crear figura individual para cada bola
-            fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 8))
-            
-            # Nombre de la bola
-            ball_name = "Bola Blanca" if ball_id == 0 else f"Bola {ball_id}"
-            fig.suptitle(f'Análisis Físico - {ball_name}', fontsize=16, fontweight='bold')
-            
-            # Color para esta bola
-            color = colors_plot.get(ball_id, '#000000')
-            
-            # 1. Trayectoria (X vs Y)
-            ax1.plot(ball_data['x_m'], ball_data['y_m'], 
-                    color=color, linewidth=3, alpha=0.8, marker='o', markersize=2)
-            ax1.set_xlabel('Posición X (m)', fontsize=10)
-            ax1.set_ylabel('Posición Y (m)', fontsize=10)
-            ax1.set_title(f'Trayectoria - {ball_name}', fontsize=12, fontweight='bold')
-            ax1.grid(True, alpha=0.3)
-            ax1.set_aspect('equal', adjustable='box')
-            
-            # Marcar posición inicial y final
-            if len(ball_data) > 0:
-                start_x, start_y = ball_data.iloc[0]['x_m'], ball_data.iloc[0]['y_m']
-                end_x, end_y = ball_data.iloc[-1]['x_m'], ball_data.iloc[-1]['y_m']
-                ax1.plot(start_x, start_y, 'go', markersize=8, label='Inicio')
-                ax1.plot(end_x, end_y, 'ro', markersize=8, label='Final')
-                ax1.legend()
-            
-            # 2. Velocidad en X vs Tiempo
-            ax2.plot(ball_data['timestamp'], ball_data['vx_ms'], 
-                    color=color, linewidth=2, alpha=0.8)
-            ax2.set_xlabel('Tiempo (s)', fontsize=10)
-            ax2.set_ylabel('Velocidad X (m/s)', fontsize=10)
-            ax2.set_title(f'Velocidad en X vs Tiempo - {ball_name}', fontsize=12)
-            ax2.grid(True, alpha=0.3)
-            ax2.axhline(y=0, color='black', linestyle='--', alpha=0.5)
-            
-            # 3. Velocidad en Y vs Tiempo
-            ax3.plot(ball_data['timestamp'], ball_data['vy_ms'], 
-                    color=color, linewidth=2, alpha=0.8)
-            ax3.set_xlabel('Tiempo (s)', fontsize=10)
-            ax3.set_ylabel('Velocidad Y (m/s)', fontsize=10)
-            ax3.set_title(f'Velocidad en Y vs Tiempo - {ball_name}', fontsize=12)
-            ax3.grid(True, alpha=0.3)
-            ax3.axhline(y=0, color='black', linestyle='--', alpha=0.5)
-            
-            # 4. Energía Cinética vs Tiempo
-            ax4.plot(ball_data['timestamp'], ball_data['kinetic_energy_J'], 
-                    color=color, linewidth=2, alpha=0.8)
-            ax4.set_xlabel('Tiempo (s)', fontsize=10)
-            ax4.set_ylabel('Energía Cinética (J)', fontsize=10)
-            ax4.set_title(f'Energía Cinética vs Tiempo - {ball_name}', fontsize=12)
-            ax4.grid(True, alpha=0.3)
-            ax4.axhline(y=0, color='black', linestyle='--', alpha=0.5)
-            
-            # Agregar estadísticas en cada gráfico
-            max_speed = ball_data['speed_ms'].max()
-            avg_speed = ball_data['speed_ms'].mean()
-            max_energy = ball_data['kinetic_energy_J'].max()
-            
-            # Texto con estadísticas
-            stats_text = f'Vel. máx: {max_speed:.3f} m/s\nVel. prom: {avg_speed:.3f} m/s\nE. máx: {max_energy:.4f} J'
-            ax4.text(0.02, 0.98, stats_text, transform=ax4.transAxes, 
-                    fontsize=9, verticalalignment='top', 
-                    bbox=dict(boxstyle='round', facecolor='white', alpha=0.8))
-            
-            plt.tight_layout()
-            plt.show()
+        # LIMPIAR FIGURAS ANTERIORES
+        plt.close('all')
+        plt.clf()
         
-        print(f"Se generaron {len(active_balls)} gráficos individuales")
+        # Calcular aceleración usando el mismo método que el video tracker
+        if len(df_cue) > 2:
+            ax_list = []
+            ay_list = []
+            
+            for i in range(1, len(df_cue) - 1):
+                dt1 = df_cue.iloc[i]['timestamp'] - df_cue.iloc[i-1]['timestamp']
+                dt2 = df_cue.iloc[i+1]['timestamp'] - df_cue.iloc[i]['timestamp']
+                
+                if dt1 > 0 and dt2 > 0:
+                    v1x = df_cue.iloc[i-1]['vx_ms']
+                    v2x = df_cue.iloc[i]['vx_ms']
+                    v3x = df_cue.iloc[i+1]['vx_ms']
+                    
+                    v1y = df_cue.iloc[i-1]['vy_ms']
+                    v2y = df_cue.iloc[i]['vy_ms']
+                    v3y = df_cue.iloc[i+1]['vy_ms']
+                    
+                    # Aceleración promedio (mismo cálculo que video tracker)
+                    ax = (v3x - v1x) / (dt1 + dt2)
+                    ay = (v3y - v1y) / (dt1 + dt2)
+                    
+                    ax_list.append(ax)
+                    ay_list.append(ay)
+                else:
+                    ax_list.append(0)
+                    ay_list.append(0)
+            
+            # Crear DataFrame de aceleración (sin los extremos)
+            df_accel = df_cue.iloc[1:-1].copy()
+            df_accel['ax'] = ax_list
+            df_accel['ay'] = ay_list
+            df_accel['a_total'] = np.sqrt(np.array(ax_list)**2 + np.array(ay_list)**2)
+        
+        # CREAR FIGURA CON EL MISMO FORMATO QUE EL VIDEO TRACKER
+        fig = plt.figure(figsize=(14, 12))
+        fig.suptitle(f'Análisis Físico de la Simulación @{FPS}fps\nBola Blanca - Modelo Pymunk', 
+                    fontsize=16, fontweight='bold')
+        
+        # POSICIONAR LA VENTANA
+        mngr = fig.canvas.manager
+        mngr.window.wm_geometry("+150+100")  # Posición diferente al video tracker
+        
+        # 1. POSICIÓN VS TIEMPO (mismo estilo que video tracker)
+        ax1 = plt.subplot(3, 1, 1)
+        ax1.plot(df_cue['timestamp'], df_cue['x_m'], 
+                'r-', linewidth=2, alpha=0.8, label='Posición X Simulación', marker='o', markersize=2)
+        ax1.plot(df_cue['timestamp'], df_cue['y_m'], 
+                'g-', linewidth=2, alpha=0.8, label='Posición Y Simulación', marker='s', markersize=2)
+        ax1.set_ylabel('Posición (m)')
+        ax1.set_title('Posición vs Tiempo')
+        ax1.set_xlabel('Tiempo (s)')
+        ax1.grid(True, alpha=0.3)
+        ax1.legend()
+        
+        # 2. VELOCIDAD VS TIEMPO (mismo estilo que video tracker)
+        ax2 = plt.subplot(3, 1, 2)
+        ax2.plot(df_cue['timestamp'], df_cue['vx_ms'], 
+                'b-', linewidth=2, alpha=0.8, label='Velocidad X Simulación', marker='o', markersize=2)
+        ax2.plot(df_cue['timestamp'], df_cue['vy_ms'], 
+                'c-', linewidth=2, alpha=0.8, label='Velocidad Y Simulación', marker='s', markersize=2)
+        ax2.plot(df_cue['timestamp'], df_cue['speed_ms'], 
+                'm-', linewidth=3, alpha=0.8, label='Velocidad Total Simulación')
+        ax2.set_ylabel('Velocidad (m/s)')
+        ax2.set_title('Velocidad vs Tiempo')
+        ax2.set_xlabel('Tiempo (s)')
+        ax2.grid(True, alpha=0.3)
+        ax2.legend()
+        ax2.axhline(y=0, color='black', linestyle=':', alpha=0.5)
+        
+        # 3. ACELERACIÓN VS TIEMPO (mismo estilo que video tracker)
+        ax3 = plt.subplot(3, 1, 3)
+        if len(df_cue) > 2:
+            ax3.plot(df_accel['timestamp'], df_accel['ax'], 
+                    'orange', linewidth=2, alpha=0.8, label='Aceleración X (m/s²)', marker='o', markersize=2)
+            ax3.plot(df_accel['timestamp'], df_accel['ay'], 
+                    'purple', linewidth=2, alpha=0.8, label='Aceleración Y (m/s²)', marker='s', markersize=2)
+            ax3.plot(df_accel['timestamp'], df_accel['a_total'], 
+                    'red', linewidth=3, alpha=0.8, label='Aceleración Total (m/s²)')
+            
+            ax3.set_ylabel('Aceleración (m/s²)')
+            ax3.set_title('Aceleración vs Tiempo')
+            ax3.set_xlabel('Tiempo (s)')
+            ax3.grid(True, alpha=0.3)
+            ax3.legend()
+            ax3.axhline(y=0, color='black', linestyle=':', alpha=0.5)
+            
+            # Estadísticas de aceleración (iguales que video tracker)
+            print(f"\n📊 ESTADÍSTICAS DE ACELERACIÓN (SIMULACIÓN):")
+            print(f"   Aceleración máxima: {df_accel['a_total'].max():.3f} m/s²")
+            print(f"   Aceleración promedio: {df_accel['a_total'].mean():.3f} m/s²")
+            print(f"   Desaceleración promedio: {abs(df_accel['a_total'].min()):.3f} m/s²")
+        else:
+            ax3.text(0.5, 0.5, 'Insuficientes datos para calcular aceleración', 
+                    transform=ax3.transAxes, ha='center', va='center', fontsize=12)
+            ax3.set_title('Aceleración vs Tiempo - Datos Insuficientes')
+        
+        # Información del análisis (mismo formato que video tracker)
+        info_text = f'Simulación: {len(df_cue)} puntos @ {FPS}fps'
+        info_text += f'\nEscala: {PIXELS_PER_METER:.1f} px/m'
+        info_text += f'\nVelocidad máxima: {df_cue["speed_ms"].max():.2f} m/s'
+        info_text += f'\nModelo: Pymunk Physics'
+        
+        # Añadir información en la esquina del último gráfico
+        ax3.text(0.02, 0.98, info_text, transform=ax3.transAxes, 
+                fontsize=10, verticalalignment='top', 
+                bbox=dict(boxstyle='round', facecolor='lightgreen', alpha=0.8))
+        
+        # AJUSTAR ESPACIADO Y MOSTRAR
+        plt.tight_layout()
+        plt.subplots_adjust(top=0.93)  # Dejar espacio para el título
+        
+        # FORZAR ACTUALIZACIÓN DE LA VENTANA
+        plt.draw()
+        plt.pause(0.1)  # Pequeña pausa para que se renderice
+        
+        # MOSTRAR DE FORMA CONTROLADA
+        plt.show(block=True)  # Bloquear hasta que se cierre la ventana
+        
+        # Estadísticas finales (iguales que video tracker)
+        print(f"\n📈 RESUMEN DEL ANÁLISIS (SIMULACIÓN):")
+        print(f"   Velocidad inicial: {df_cue['speed_ms'].iloc[0]:.3f} m/s")
+        print(f"   Velocidad final: {df_cue['speed_ms'].iloc[-1]:.3f} m/s")
+        print(f"   Distancia recorrida: {np.sqrt((df_cue['x_m'].iloc[-1] - df_cue['x_m'].iloc[0])**2 + (df_cue['y_m'].iloc[-1] - df_cue['y_m'].iloc[0])**2):.3f} m")
+        print(f"   Duración total: {df_cue['timestamp'].iloc[-1]:.3f} segundos")
+        print(f"   Puntos registrados: {len(df_cue)}")
+        
+        print(f"Se generó 1 gráfico de análisis físico de la simulación")
         
         # Exportar automáticamente los datos
         self.export_tracking_data()
