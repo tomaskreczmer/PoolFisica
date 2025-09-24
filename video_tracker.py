@@ -704,12 +704,12 @@ class RealPoolTracker:
                 self.ball_positions.append((x_px, y_px))
 
                 # DIBUJAR círculos con información de detección
-                cv2.circle(frame, (int(x_px), int(y_px)), int(radius), (0, 255, 0), 5)
-                cv2.circle(frame, (int(x_px), int(y_px)), int(radius * 1.3), (0, 255, 0), 2)
+                cv2.circle(frame, (int(x_px), int(y_px)), int(radius), (0, 0, 255), 5)
+                cv2.circle(frame, (int(x_px), int(y_px)), int(radius * 1.3), (0, 0, 255), 2)
                 
                 # Añadir texto identificativo
                 cv2.putText(frame, "PELOTA", (int(x_px) - 30, int(y_px) - int(radius) - 10), 
-                           cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+                           cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
                 
                 # ✅ INFORMACIÓN EN PANTALLA
                 info_text = [
